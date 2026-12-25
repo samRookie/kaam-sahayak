@@ -20,6 +20,12 @@ See [`.env.example`](.env.example):
 - `MOCK_SARVAM` — `true` by default; set to `false` to enable live calls.
 - `ACCESS_CODE` — required in the `x-access-code` request header on all Sarvam API routes.
 
+## Screenshots (`360 px` mobile)
+
+| Language & Voice | Home | Bill Result | Morning Check-in |
+| :---: | :---: | :---: | :---: |
+| ![Language and voice](docs/screenshots/01-language.png) | ![Home](docs/screenshots/02-home.png) | ![Bill result](docs/screenshots/06-bill-result.png) | ![Morning check-in](docs/screenshots/07-check-in.png) |
+
 ## Scripts
 ```bash
 npm run dev
