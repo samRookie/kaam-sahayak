@@ -1,0 +1,60 @@
+:root {
+  --bg-cream: #fbf5e9;
+  --text-earth: #2e1f12;
+  --primary-leaf: #2f6b3a;
+  --accent-turmeric: #c98a1b;
+  --secondary-indigo: #2b3a6b;
+  --danger-terracotta: #b5482a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-cream);
+  color: var(--text-earth);
+  font-size: 18px;
+  line-height: 1.5;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.scaffold-main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.scaffold-title {
+  font-size: 1.5rem;
+  margin: 0 0 12px;
+  color: var(--text-earth);
+}
+
+.scaffold-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--primary-leaf);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.scaffold-note {
+  margin-top: 16px;
+}
