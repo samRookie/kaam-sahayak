@@ -180,11 +180,28 @@ export const ESTIMATED_PRICING_INR = {
   docAiParsePerPage: 0.5,
 } as const;
 
+export type SarvamRouteName = "agent" | "bill" | "stt" | "tts";
+
 /**
  * Mock mode is ON by default. Only explicitly setting MOCK_SARVAM="false" enables live calls.
  */
 export function isMockMode(): boolean {
   return process.env.MOCK_SARVAM !== "false";
+}
+
+/**
+ * Returns true ONLY when MOCK_SARVAM === "false" AND the route name is explicitly
+ * listed in the comma-separated LIVE_ROUTES environment variable (default: empty).
+ */
+export function isRouteLive(route: SarvamRouteName): boolean {
+  if (isMockMode()) return false;
+  const raw = process.env.LIVE_ROUTES ?? "";
+  if (!raw.trim()) return false;
+  const allowed = raw
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  return allowed.includes(route);
 }
 
 export function getVoiceLanguage(code: string): VoiceLanguageOption | undefined {

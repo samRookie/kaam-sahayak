@@ -4,7 +4,7 @@ import {
   ESTIMATED_PRICING_INR,
   SARVAM_MODELS,
   getVoiceLanguage,
-  isMockMode,
+  isRouteLive,
   type SupportedLanguageCode,
   type VoiceLanguageCode,
 } from "./config";
@@ -44,7 +44,7 @@ export async function transcribeSpeech(params: {
 }): Promise<{ transcript: string; languageCode: string; mock: boolean }> {
   const estimatedSeconds = Math.max(1, Math.round(params.file.size / 16000));
 
-  if (isMockMode()) {
+  if (!isRouteLive("stt")) {
     await recordCostLog({
       product: "saaras:v4",
       units: estimatedSeconds,
@@ -92,7 +92,7 @@ export async function synthesizeSpeech(params: {
     throw new Error("Unsupported TTS language.");
   }
 
-  if (isMockMode()) {
+  if (!isRouteLive("tts")) {
     await recordCostLog({
       product: langConfig.ttsModel,
       units: params.text.length,
@@ -172,7 +172,7 @@ export async function runTaskAgent(params: {
   text: string;
   languageCode: SupportedLanguageCode;
 }): Promise<{ plan: AgentTaskPlan; mock: boolean }> {
-  if (isMockMode()) {
+  if (!isRouteLive("agent")) {
     await recordCostLog({
       product: "sarvam-105b",
       units: 0,
@@ -314,7 +314,7 @@ export async function parseAndExtractBill(params: {
   file: File;
   languageCode: SupportedLanguageCode;
 }): Promise<{ bill: BillExtractionResult; mock: boolean }> {
-  if (isMockMode()) {
+  if (!isRouteLive("bill")) {
     await recordCostLog({
       product: "doc-ai:parse",
       units: 1,
