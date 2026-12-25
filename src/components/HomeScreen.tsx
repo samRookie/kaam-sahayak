@@ -18,8 +18,13 @@ import type { TaskItem, V1LanguageCode } from "@/client/types";
 interface Props {
   languageCode: V1LanguageCode;
   tasks: TaskItem[];
+  accessCode: string;
+  onChangeAccessCode: (next: string) => void;
+  isSubmitting: boolean;
+  submitError: string | null;
+  onClearSubmitError: () => void;
   onSimulateSpeak: () => void;
-  onSubmitTypedTask: (text: string) => void;
+  onSubmitTypedTask: (text: string) => Promise<boolean>;
   onOpenTask: (taskId: string) => void;
   onOpenBillPhoto: () => void;
   onOpenCheckIn: () => void;
@@ -32,6 +37,11 @@ type HomeStatus = "idle" | "listening" | "understanding" | "done";
 export function HomeScreen({
   languageCode,
   tasks,
+  accessCode,
+  onChangeAccessCode,
+  isSubmitting,
+  submitError,
+  onClearSubmitError,
   onSimulateSpeak,
   onSubmitTypedTask,
   onOpenTask,
@@ -67,18 +77,24 @@ export function HomeScreen({
     onReplay(text);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (isSubmitting) return;
     const cleaned = typedText.trim();
     if (!cleaned) {
       setError(s.typeEmptyError);
       return;
     }
     setError(null);
+    onClearSubmitError();
     setStatus("understanding");
-    onSubmitTypedTask(cleaned);
-    setTypedText("");
-    setShowTyping(false);
+    const ok = await onSubmitTypedTask(cleaned);
+    if (ok) {
+      setTypedText("");
+      setShowTyping(false);
+    } else {
+      setStatus("idle");
+    }
   }
 
   return (
@@ -157,15 +173,30 @@ export function HomeScreen({
               }}
               placeholder={s.typePlaceholder}
             />
-            {error && (
+            <label htmlFor="access-code-input" className="muted-text">
+              {s.accessCodeLabel}
+            </label>
+            <input
+              id="access-code-input"
+              type="password"
+              autoComplete="off"
+              className="text-input"
+              value={accessCode}
+              onChange={(e) => {
+                onChangeAccessCode(e.target.value);
+                if (submitError) onClearSubmitError();
+              }}
+              placeholder={s.accessCodePlaceholder}
+            />
+            {(error || submitError) && (
               <div id="task-text-error" className="error-box" role="alert">
                 <AlertTriangle size={20} aria-hidden="true" />
                 <div className="stack-sm">
-                  <span>{error}</span>
+                  <span>{error ?? submitError}</span>
                   <button
                     type="button"
                     className="btn btn-outline btn-compact"
-                    onClick={() => handleReplayClick(error)}
+                    onClick={() => handleReplayClick(error ?? submitError ?? "")}
                     aria-label={s.replay}
                   >
                     <Volume2 size={18} aria-hidden="true" />
@@ -174,9 +205,13 @@ export function HomeScreen({
                 </div>
               </div>
             )}
-            <button type="submit" className="btn btn-primary">
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={isSubmitting}
+            >
               <Send size={20} aria-hidden="true" />
-              <span>{s.sendLabel}</span>
+              <span>{isSubmitting ? s.statusUnderstanding : s.sendLabel}</span>
             </button>
           </form>
         )}

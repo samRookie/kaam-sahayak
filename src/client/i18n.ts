@@ -29,6 +29,10 @@ export interface UiStrings {
   typeLabel: string;
   typePlaceholder: string;
   typeEmptyError: string;
+  accessCodeLabel: string;
+  accessCodePlaceholder: string;
+  invalidAccessCodeError: string;
+  agentFallbackNotice: string;
   statusListening: string;
   statusUnderstanding: string;
   statusDone: string;
@@ -40,6 +44,9 @@ export interface UiStrings {
   noTasksText: string;
   // Confirm
   confirmTitle: string;
+  sampleConfirmTitle: string;
+  noDueDateSample: string;
+  saveSampleBtn: string;
   understoodLabel: string;
   stepsLabel: string;
   dueLabel: string;
@@ -183,6 +190,10 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     typeLabel: "Type",
     typePlaceholder: "Write your task here...",
     typeEmptyError: "Please write a short task first.",
+    accessCodeLabel: "Access code",
+    accessCodePlaceholder: "Enter access code",
+    invalidAccessCodeError: "The access code is not right. Please try again.",
+    agentFallbackNotice: "Could not reach the assistant. Showing a sample instead.",
     statusListening: "Listening…",
     statusUnderstanding: "Understanding…",
     statusDone: "Done",
@@ -193,6 +204,9 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     todayTasksTitle: "Your tasks",
     noTasksText: "You have no tasks right now.",
     confirmTitle: "Please confirm",
+    sampleConfirmTitle: "Sample, not your task",
+    noDueDateSample: "No due date: this is a sample.",
+    saveSampleBtn: "Save sample",
     understoodLabel: "I understood:",
     stepsLabel: "Steps",
     dueLabel: "Due",
@@ -273,6 +287,10 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     typeLabel: "लिखें",
     typePlaceholder: "अपना काम यहाँ लिखें...",
     typeEmptyError: "कृपया पहले छोटा काम लिखें।",
+    accessCodeLabel: "एक्सेस कोड",
+    accessCodePlaceholder: "एक्सेस कोड लिखें",
+    invalidAccessCodeError: "एक्सेस कोड सही नहीं है। कृपया फिर से कोशिश करें।",
+    agentFallbackNotice: "सहायक से संपर्क नहीं हो सका। अभी नमूना दिखाया जा रहा है।",
     statusListening: "सुन रही हूँ…",
     statusUnderstanding: "समझ रही हूँ…",
     statusDone: "हो गया",
@@ -283,6 +301,9 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     todayTasksTitle: "आपके काम",
     noTasksText: "अभी कोई काम नहीं है।",
     confirmTitle: "कृपया पुष्टि करें",
+    sampleConfirmTitle: "नमूना, आपका काम नहीं",
+    noDueDateSample: "कोई तारीख नहीं: यह केवल नमूना है।",
+    saveSampleBtn: "नमूना सहेजें",
     understoodLabel: "मैंने यह समझा:",
     stepsLabel: "कदम",
     dueLabel: "समय",
@@ -363,6 +384,10 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     typeLabel: "लिहा",
     typePlaceholder: "तुमचे काम इथे लिहा...",
     typeEmptyError: "कृपया आधी छोटे काम लिहा.",
+    accessCodeLabel: "अ‍ॅक्सेस कोड",
+    accessCodePlaceholder: "अ‍ॅक्सेस कोड लिहा",
+    invalidAccessCodeError: "अ‍ॅक्सेस कोड बरोबर नाही. कृपया पुन्हा प्रयत्न करा.",
+    agentFallbackNotice: "सहाय्यकाशी संपर्क होऊ शकला नाही. त्याऐवजी नमुना दाखवत आहे.",
     statusListening: "ऐकत आहे…",
     statusUnderstanding: "समजून घेत आहे…",
     statusDone: "झाले",
@@ -373,6 +398,9 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     todayTasksTitle: "तुमची कामे",
     noTasksText: "सध्या कोणतेही काम नाही.",
     confirmTitle: "कृपया खात्री करा",
+    sampleConfirmTitle: "नमुना, तुमचे काम नाही",
+    noDueDateSample: "कोणतीही तारीख नाही: हा फक्त नमुना आहे.",
+    saveSampleBtn: "नमुना जतन करा",
     understoodLabel: "मला हे समजले:",
     stepsLabel: "पायऱ्या",
     dueLabel: "वेळ",
@@ -453,6 +481,10 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     typeLabel: "ଲେଖନ୍ତୁ",
     typePlaceholder: "ଆପଣଙ୍କ କାମ ଏଠାରେ ଲେଖନ୍ତୁ...",
     typeEmptyError: "ଦୟାକରି ପ୍ରଥମେ ଛୋଟ କାମ ଲେଖନ୍ତୁ।",
+    accessCodeLabel: "ଆକ୍ସେସ୍ କୋଡ୍",
+    accessCodePlaceholder: "ଆକ୍ସେସ୍ କୋଡ୍ ଲେଖନ୍ତୁ",
+    invalidAccessCodeError: "ଆକ୍ସେସ୍ କୋଡ୍ ଠିକ୍ ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+    agentFallbackNotice: "ସହାୟକଙ୍କ ସହ ଯୋଗାଯୋଗ ହୋଇପାରିଲା ନାହିଁ। ଏହାର ବଦଳରେ ନମୁନା ଦେଖାଉଛି।",
     statusListening: "ଶୁଣୁଛି…",
     statusUnderstanding: "ବୁଝୁଛି…",
     statusDone: "ସରିଲା",
@@ -463,6 +495,9 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     todayTasksTitle: "ଆପଣଙ୍କ କାମଗୁଡ଼ିକ",
     noTasksText: "ଏବେ କୌଣସି କାମ ନାହିଁ।",
     confirmTitle: "ଦୟାକରି ନିଶ୍ଚିତ କରନ୍ତୁ",
+    sampleConfirmTitle: "ନମୁନା, ଆପଣଙ୍କ କାମ ନୁହେଁ",
+    noDueDateSample: "କୌଣସି ତାରିଖ ନାହିଁ: ଏହା ଏକ ନମୁନା।",
+    saveSampleBtn: "ନମୁନା ସେଭ୍ କରନ୍ତୁ",
     understoodLabel: "ମୁଁ ଏହା ବୁଝିଲି:",
     stepsLabel: "ପଦକ୍ଷେପ",
     dueLabel: "ସମୟ",
@@ -543,6 +578,10 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     typeLabel: "రాయండి",
     typePlaceholder: "మీ పనిని ఇక్కడ రాయండి...",
     typeEmptyError: "దయచేసి ముందుగా చిన్న పనిని రాయండి.",
+    accessCodeLabel: "యాక్సెస్ కోడ్",
+    accessCodePlaceholder: "యాక్సెస్ కోడ్ రాయండి",
+    invalidAccessCodeError: "యాక్సెస్ కోడ్ సరైనది కాదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
+    agentFallbackNotice: "సహాయకుడిని చేరుకోలేకపోయాము. బదులుగా నమూనా చూపిస్తున్నాము.",
     statusListening: "వింటున్నాను…",
     statusUnderstanding: "అర్థం చేసుకుంటున్నాను…",
     statusDone: "పూర్తి",
@@ -553,6 +592,9 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     todayTasksTitle: "మీ పనులు",
     noTasksText: "ప్రస్తుతం పనులు లేవు.",
     confirmTitle: "దయచేసి నిర్ధారించండి",
+    sampleConfirmTitle: "నమూనా, మీ పని కాదు",
+    noDueDateSample: "గడువు తేదీ లేదు: ఇది ఒక నమూనా మాత్రమే.",
+    saveSampleBtn: "నమూనా సేవ్ చేయండి",
     understoodLabel: "నేను అర్థం చేసుకున్నది:",
     stepsLabel: "దశలు",
     dueLabel: "సమయం",

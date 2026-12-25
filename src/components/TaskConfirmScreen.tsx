@@ -34,9 +34,15 @@ export function TaskConfirmScreen({
           <span>{s.back}</span>
         </button>
         <h1 id="confirm-title" className="top-bar-title">
-          {s.confirmTitle}
+          {draft.isSampleFallback ? s.sampleConfirmTitle : s.confirmTitle}
         </h1>
       </div>
+
+      {draft.isSampleFallback && (
+        <div className="card card-highlight" role="status">
+          <p className="turmeric-note">{s.agentFallbackNotice}</p>
+        </div>
+      )}
 
       <div className="card card-highlight">
         <div className="top-bar">
@@ -64,7 +70,13 @@ export function TaskConfirmScreen({
         </ol>
 
         <p className="muted-text">
-          <strong>{s.dueLabel}:</strong> {draft.suggestedDueText}
+          {draft.isSampleFallback ? (
+            s.noDueDateSample
+          ) : (
+            <>
+              <strong>{s.dueLabel}:</strong> {draft.suggestedDueText}
+            </>
+          )}
         </p>
 
         <p>{draft.confirmationPrompt}</p>
@@ -77,7 +89,7 @@ export function TaskConfirmScreen({
         </button>
         <button type="button" className="btn btn-primary" onClick={onConfirm}>
           <Check size={20} aria-hidden="true" />
-          <span>{s.addTaskBtn}</span>
+          <span>{draft.isSampleFallback ? s.saveSampleBtn : s.addTaskBtn}</span>
         </button>
       </div>
     </section>

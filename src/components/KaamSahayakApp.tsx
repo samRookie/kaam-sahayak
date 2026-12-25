@@ -49,6 +49,10 @@ export function KaamSahayakApp({ mockMode }: Props) {
   const [pendingBill, setPendingBill] = useState<PendingBillResult | null>(null);
   const [lastSpokenNotice, setLastSpokenNotice] = useState<string | null>(null);
   const [voiceUnavailable, setVoiceUnavailable] = useState(false);
+  // Kept strictly in React memory — never stored in localStorage, sessionStorage, cookies, or URL.
+  const [accessCode, setAccessCode] = useState("");
+  const [isSubmittingAgent, setIsSubmittingAgent] = useState(false);
+  const [agentSubmitError, setAgentSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -123,7 +127,7 @@ export function KaamSahayakApp({ mockMode }: Props) {
     }
   }
 
-  function openConfirmationFromText(text: string) {
+  function openMockConfirmation(text: string, isSampleFallback = false) {
     const mockPlan = getMockAgentPlan(prefs.languageCode);
     setPendingDraft({
       sourceText: text,
@@ -131,13 +135,81 @@ export function KaamSahayakApp({ mockMode }: Props) {
       steps: mockPlan.steps,
       suggestedDueText: mockPlan.suggestedDueText,
       confirmationPrompt: mockPlan.confirmationPrompt,
+      isSampleFallback,
     });
     navigateTo("confirm");
   }
 
+  async function handleSubmitTypedTask(text: string): Promise<boolean> {
+    setIsSubmittingAgent(true);
+    setAgentSubmitError(null);
+    const s = UI_STRINGS[prefs.languageCode];
+
+    try {
+      const res = await fetch("/api/agent", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-access-code": accessCode,
+        },
+        body: JSON.stringify({
+          text,
+          languageCode: prefs.languageCode,
+        }),
+      });
+
+      if (res.status === 401 || res.status === 403) {
+        setAgentSubmitError(s.invalidAccessCodeError);
+        return false;
+      }
+
+      if (res.ok) {
+        const data = (await res.json()) as {
+          plan?: {
+            understood?: string;
+            steps?: string[];
+            suggestedDueText?: string;
+            confirmationPrompt?: string;
+          };
+        };
+        const plan = data.plan;
+        if (
+          plan &&
+          typeof plan.understood === "string" &&
+          plan.understood.trim() &&
+          Array.isArray(plan.steps) &&
+          plan.steps.length > 0 &&
+          typeof plan.suggestedDueText === "string" &&
+          typeof plan.confirmationPrompt === "string"
+        ) {
+          setPendingDraft({
+            sourceText: text,
+            understood: plan.understood,
+            steps: plan.steps,
+            suggestedDueText: plan.suggestedDueText,
+            confirmationPrompt: plan.confirmationPrompt,
+            isSampleFallback: false,
+          });
+          navigateTo("confirm");
+          return true;
+        }
+      }
+
+      // 502 or unexpected response: fall back visibly to sample mock plan.
+      openMockConfirmation(text, true);
+      return true;
+    } catch {
+      // Network error: fall back visibly to sample mock plan.
+      openMockConfirmation(text, true);
+      return true;
+    } finally {
+      setIsSubmittingAgent(false);
+    }
+  }
+
   function handleSimulateSpeak() {
     const transcript = getMockTranscript(prefs.languageCode);
-    openConfirmationFromText(transcript);
+    openMockConfirmation(transcript, false);
   }
 
   async function handleConfirmTask() {
@@ -276,8 +348,13 @@ export function KaamSahayakApp({ mockMode }: Props) {
         <HomeScreen
           languageCode={prefs.languageCode}
           tasks={tasks}
+          accessCode={accessCode}
+          onChangeAccessCode={setAccessCode}
+          isSubmitting={isSubmittingAgent}
+          submitError={agentSubmitError}
+          onClearSubmitError={() => setAgentSubmitError(null)}
           onSimulateSpeak={handleSimulateSpeak}
-          onSubmitTypedTask={openConfirmationFromText}
+          onSubmitTypedTask={handleSubmitTypedTask}
           onOpenTask={(id) => {
             setSelectedTaskId(id);
             navigateTo("task");

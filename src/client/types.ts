@@ -49,6 +49,7 @@ export interface PendingAgentDraft {
   steps: string[];
   suggestedDueText: string;
   confirmationPrompt: string;
+  isSampleFallback?: boolean;
 }
 
 export interface PendingBillResult {
