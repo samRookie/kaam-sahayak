@@ -27,6 +27,8 @@ interface Props {
   onReplay: (text: string) => void;
 }
 
+type HomeStatus = "idle" | "listening" | "understanding" | "done";
+
 export function HomeScreen({
   languageCode,
   tasks,
@@ -42,17 +44,38 @@ export function HomeScreen({
   const [showTyping, setShowTyping] = useState(false);
   const [typedText, setTypedText] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<HomeStatus>("idle");
 
   const visibleTasks = tasks.filter((t) => t.status !== "done");
+
+  const statusText =
+    status === "listening"
+      ? s.statusListening
+      : status === "understanding"
+        ? s.statusUnderstanding
+        : status === "done"
+          ? s.statusDone
+          : "";
+
+  function handleMicClick() {
+    setStatus("listening");
+    onSimulateSpeak();
+  }
+
+  function handleReplayClick(text: string) {
+    setStatus("done");
+    onReplay(text);
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = typedText.trim();
     if (!cleaned) {
-      setError(s.typePlaceholder);
+      setError(s.typeEmptyError);
       return;
     }
     setError(null);
+    setStatus("understanding");
     onSubmitTypedTask(cleaned);
     setTypedText("");
     setShowTyping(false);
@@ -76,12 +99,12 @@ export function HomeScreen({
       </div>
 
       <div className="card">
-        <div className="top-bar">
+        <div className="prompt-stack">
           <p className="muted-text">{s.speakPrompt}</p>
           <button
             type="button"
-            className="btn btn-secondary btn-compact"
-            onClick={() => onReplay(s.speakPrompt)}
+            className="btn btn-outline btn-compact"
+            onClick={() => handleReplayClick(s.speakPrompt)}
             aria-label={s.replay}
           >
             <Volume2 size={20} aria-hidden="true" />
@@ -92,53 +115,63 @@ export function HomeScreen({
         <div className="mic-area">
           <button
             type="button"
-            className="mic-btn"
-            onClick={onSimulateSpeak}
-            aria-label={s.micLabel}
+            className="mic-btn-wrap"
+            onClick={handleMicClick}
           >
-            <Mic size={44} aria-hidden="true" />
+            <span className="mic-circle" aria-hidden="true">
+              <Mic size={44} aria-hidden="true" />
+            </span>
+            <span className="mic-label">{s.micLabel}</span>
           </button>
-          <span className="mic-label">{s.micLabel}</span>
+          <p className="mic-status" aria-live="polite">
+            {statusText}
+          </p>
         </div>
 
-        <div className="btn-row">
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => setShowTyping((prev) => !prev)}
-            aria-expanded={showTyping}
-          >
-            <Keyboard size={20} aria-hidden="true" />
-            <span>{s.typeLabel}</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={onOpenBillPhoto}
-          >
-            <Camera size={20} aria-hidden="true" />
-            <span>{s.scanBillLabel}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={() => setShowTyping((prev) => !prev)}
+          aria-expanded={showTyping}
+        >
+          <Keyboard size={20} aria-hidden="true" />
+          <span>{s.typeLabel}</span>
+        </button>
 
         {showTyping && (
           <form onSubmit={handleSubmit} className="stack-sm">
             <label htmlFor="task-text-input" className="sr-only">
               {s.typePlaceholder}
             </label>
-            <input
+            <textarea
               id="task-text-input"
-              type="text"
+              rows={2}
               maxLength={1000}
-              className="text-input"
+              className="text-input text-area"
               value={typedText}
-              onChange={(e) => setTypedText(e.target.value)}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? "task-text-error" : undefined}
+              onChange={(e) => {
+                setTypedText(e.target.value);
+                if (error) setError(null);
+              }}
               placeholder={s.typePlaceholder}
             />
             {error && (
-              <div className="error-box" role="alert">
+              <div id="task-text-error" className="error-box" role="alert">
                 <AlertTriangle size={20} aria-hidden="true" />
-                <span>{error}</span>
+                <div className="stack-sm">
+                  <span>{error}</span>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-compact"
+                    onClick={() => handleReplayClick(error)}
+                    aria-label={s.replay}
+                  >
+                    <Volume2 size={18} aria-hidden="true" />
+                    <span>{s.replay}</span>
+                  </button>
+                </div>
               </div>
             )}
             <button type="submit" className="btn btn-primary">
@@ -149,10 +182,21 @@ export function HomeScreen({
         )}
       </div>
 
-      <button type="button" className="btn btn-outline" onClick={onOpenCheckIn}>
-        <Sun size={20} aria-hidden="true" />
-        <span>{s.checkInLabel}</span>
-      </button>
+      <div className="btn-row">
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={onOpenBillPhoto}
+        >
+          <Camera size={20} aria-hidden="true" />
+          <span>{s.scanBillLabel}</span>
+        </button>
+
+        <button type="button" className="btn btn-outline" onClick={onOpenCheckIn}>
+          <Sun size={20} aria-hidden="true" />
+          <span>{s.checkInLabel}</span>
+        </button>
+      </div>
 
       <div className="stack-sm">
         <h2 className="section-title">{s.todayTasksTitle}</h2>

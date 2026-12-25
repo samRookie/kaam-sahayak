@@ -28,6 +28,10 @@ export interface UiStrings {
   micLabel: string;
   typeLabel: string;
   typePlaceholder: string;
+  typeEmptyError: string;
+  statusListening: string;
+  statusUnderstanding: string;
+  statusDone: string;
   sendLabel: string;
   scanBillLabel: string;
   checkInLabel: string;
@@ -178,6 +182,10 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     micLabel: "Speak task",
     typeLabel: "Type",
     typePlaceholder: "Write your task here...",
+    typeEmptyError: "Please write a short task first.",
+    statusListening: "Listening…",
+    statusUnderstanding: "Understanding…",
+    statusDone: "Done",
     sendLabel: "Next",
     scanBillLabel: "Scan bill",
     checkInLabel: "Check-in",
@@ -264,6 +272,10 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     micLabel: "काम बोलें",
     typeLabel: "लिखें",
     typePlaceholder: "अपना काम यहाँ लिखें...",
+    typeEmptyError: "कृपया पहले छोटा काम लिखें।",
+    statusListening: "सुन रही हूँ…",
+    statusUnderstanding: "समझ रही हूँ…",
+    statusDone: "हो गया",
     sendLabel: "आगे",
     scanBillLabel: "बिल पढ़ें",
     checkInLabel: "आज की बात",
@@ -350,6 +362,10 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     micLabel: "काम बोला",
     typeLabel: "लिहा",
     typePlaceholder: "तुमचे काम इथे लिहा...",
+    typeEmptyError: "कृपया आधी छोटे काम लिहा.",
+    statusListening: "ऐकत आहे…",
+    statusUnderstanding: "समजून घेत आहे…",
+    statusDone: "झाले",
     sendLabel: "पुढे",
     scanBillLabel: "बिल वाचा",
     checkInLabel: "आजचा आढावा",
@@ -436,6 +452,10 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     micLabel: "କାମ କୁହନ୍ତୁ",
     typeLabel: "ଲେଖନ୍ତୁ",
     typePlaceholder: "ଆପଣଙ୍କ କାମ ଏଠାରେ ଲେଖନ୍ତୁ...",
+    typeEmptyError: "ଦୟାକରି ପ୍ରଥମେ ଛୋଟ କାମ ଲେଖନ୍ତୁ।",
+    statusListening: "ଶୁଣୁଛି…",
+    statusUnderstanding: "ବୁଝୁଛି…",
+    statusDone: "ସରିଲା",
     sendLabel: "ଆଗକୁ",
     scanBillLabel: "ବିଲ୍ ପଢ଼ନ୍ତୁ",
     checkInLabel: "ଆଜିର କାମ",
@@ -522,6 +542,10 @@ export const UI_STRINGS: Record<V1LanguageCode, UiStrings> = {
     micLabel: "పని చెప్పండి",
     typeLabel: "రాయండి",
     typePlaceholder: "మీ పనిని ఇక్కడ రాయండి...",
+    typeEmptyError: "దయచేసి ముందుగా చిన్న పనిని రాయండి.",
+    statusListening: "వింటున్నాను…",
+    statusUnderstanding: "అర్థం చేసుకుంటున్నాను…",
+    statusDone: "పూర్తి",
     sendLabel: "తర్వాత",
     scanBillLabel: "బిల్లు చదవండి",
     checkInLabel: "చెక్-ఇన్",

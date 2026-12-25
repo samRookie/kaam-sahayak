@@ -192,6 +192,11 @@ textarea {
   border-color: var(--text-earth);
 }
 
+.btn-outline:active {
+  background-color: #efe7d6;
+  border-width: 3px;
+}
+
 .btn-outline-selected {
   background-color: #eef5ef;
   color: var(--primary-leaf);
@@ -211,6 +216,19 @@ textarea {
 .btn-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 399px) {
+  .btn-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.prompt-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 10px;
 }
 
@@ -237,7 +255,30 @@ textarea {
   padding: 16px 0;
 }
 
-.mic-btn {
+.mic-btn-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-earth);
+  min-height: 56px;
+}
+
+.mic-btn-wrap:focus-visible {
+  outline: 3px solid var(--secondary-indigo);
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+
+.mic-btn-wrap:active .mic-circle {
+  background-color: var(--primary-leaf-hover);
+}
+
+.mic-circle {
   width: 104px;
   height: 104px;
   border-radius: 999px;
@@ -247,12 +288,15 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
 }
 
-.mic-btn:focus-visible {
-  outline: 3px solid var(--secondary-indigo);
-  outline-offset: 4px;
+.mic-status {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--secondary-indigo);
+  text-align: center;
 }
 
 .mic-label {
@@ -276,6 +320,12 @@ textarea {
   outline-offset: 2px;
 }
 
+.text-area {
+  min-height: 76px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
 .task-card-btn {
   text-align: left;
   width: 100%;
@@ -293,6 +343,11 @@ textarea {
 .task-card-btn:focus-visible {
   outline: 3px solid var(--secondary-indigo);
   outline-offset: 2px;
+}
+
+.task-card-btn:active {
+  background-color: #efe7d6;
+  border-color: var(--text-earth);
 }
 
 .task-card-btn-overdue {
