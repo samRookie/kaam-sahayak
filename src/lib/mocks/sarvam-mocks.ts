@@ -87,6 +87,15 @@ export function getMockAgentPlan(languageCode: SupportedLanguageCode): AgentTask
 }
 
 /**
+ * Returns a mock agent reply wrapped in Markdown ```json fences so mock mode
+ * exercises the tolerant reply parser without making any network call.
+ */
+export function getMockFencedAgentReply(languageCode: SupportedLanguageCode): string {
+  const plan = getMockAgentPlan(languageCode);
+  return `Here is your plan:\n\`\`\`json\n${JSON.stringify(plan)}\n\`\`\``;
+}
+
+/**
  * Generates a short silent WAV (base64) for mock TTS responses so audio playback
  * does not fail or make any network calls.
  */

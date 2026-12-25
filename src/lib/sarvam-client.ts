@@ -10,8 +10,15 @@ import {
 } from "./config";
 import { recordCostLog } from "./cost-log";
 import {
+  isValidAgentTaskPlan,
+  parseJsonReply,
+  SarvamReplyError,
+  type ReplyShape,
+} from "./parse-reply";
+import {
   getMockAgentPlan,
   getMockBillExtraction,
+  getMockFencedAgentReply,
   getMockTranscript,
   getMockTtsBase64Audio,
   type AgentTaskPlan,
@@ -129,16 +136,35 @@ export async function synthesizeSpeech(params: {
   };
 }
 
-function safeParseJson<T>(raw: string): T | null {
+function logReplyShapeDev(shape: ReplyShape): void {
+  if (process.env.NODE_ENV !== "production") {
+    console.log(JSON.stringify({ event: "sarvam_reply_shape", ...shape }));
+  }
+}
+
+function isTransientSarvamError(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const e = err as { statusCode?: number; status?: number; name?: string };
+  const code = e.statusCode ?? e.status;
+  if (typeof code === "number" && code >= 500 && code < 600) return true;
+  if (
+    e.name === "SarvamAITimeoutError" ||
+    e.name === "TimeoutError" ||
+    e.name === "AbortError"
+  ) {
+    return true;
+  }
+  return false;
+}
+
+async function withSingleTransientRetry<T>(fn: () => Promise<T>): Promise<T> {
   try {
-    const cleaned = raw
-      .replace(/^```json\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/```$/i, "")
-      .trim();
-    return JSON.parse(cleaned) as T;
-  } catch {
-    return null;
+    return await fn();
+  } catch (err) {
+    if (!isTransientSarvamError(err)) {
+      throw err;
+    }
+    return await fn();
   }
 }
 
@@ -154,8 +180,12 @@ export async function runTaskAgent(params: {
       estimatedInr: 0,
       mock: true,
     });
+    const fencedMock = getMockFencedAgentReply(params.languageCode);
+    const parsedMock = parseJsonReply<AgentTaskPlan>(fencedMock);
+    logReplyShapeDev(parsedMock.shape);
+    const plan = parsedMock.ok ? parsedMock.value : getMockAgentPlan(params.languageCode);
     return {
-      plan: getMockAgentPlan(params.languageCode),
+      plan,
       mock: true,
     };
   }
@@ -168,22 +198,39 @@ export async function runTaskAgent(params: {
     'Return ONLY valid JSON with keys: "understood" (string), "steps" (array of 2-4 short strings), "suggestedDueText" (string), "confirmationPrompt" (string).',
   ].join(" ");
 
-  const response = await client.chat.completions({
-    model: SARVAM_MODELS.agent,
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: params.text },
-    ],
-    temperature: 0.2,
-    max_tokens: 512,
-  });
+  const response = await withSingleTransientRetry(() =>
+    client.chat.completions({
+      model: SARVAM_MODELS.agent,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: params.text },
+      ],
+      temperature: 0.2,
+      max_tokens: 512,
+      response_format: { type: "json_object" },
+      reasoning_effort: null as unknown as SarvamAI.ReasoningEffort,
+    })
+  );
 
   const content = response.choices?.[0]?.message?.content ?? "";
   const inputTokens = response.usage?.prompt_tokens ?? 0;
   const outputTokens = response.usage?.completion_tokens ?? 0;
+  const reasoningTokens =
+    response.usage?.completion_tokens_details?.reasoning_tokens ?? null;
   const estimatedInr =
     (inputTokens / 1_000_000) * ESTIMATED_PRICING_INR.llmInputPerMillionTokens +
     (outputTokens / 1_000_000) * ESTIMATED_PRICING_INR.llmOutputPerMillionTokens;
+
+  if (process.env.NODE_ENV !== "production") {
+    console.log(
+      JSON.stringify({
+        event: "sarvam_usage",
+        inputTokens,
+        outputTokens,
+        reasoningTokens,
+      })
+    );
+  }
 
   await recordCostLog({
     product: "sarvam-105b",
@@ -193,17 +240,26 @@ export async function runTaskAgent(params: {
     mock: false,
   });
 
-  const parsed = safeParseJson<AgentTaskPlan>(content);
-  if (!parsed || !parsed.understood || !Array.isArray(parsed.steps)) {
-    throw new Error("Could not parse task response from assistant.");
+  const parsedResult = parseJsonReply<AgentTaskPlan>(content);
+  const validShape =
+    parsedResult.ok && isValidAgentTaskPlan(parsedResult.value);
+
+  logReplyShapeDev({
+    ...parsedResult.shape,
+    parseResult: validShape ? "ok" : "unreadable_reply",
+  });
+
+  if (!parsedResult.ok || !validShape) {
+    throw new SarvamReplyError("unreadable_reply");
   }
 
+  const parsed = parsedResult.value;
   return {
     plan: {
-      understood: String(parsed.understood),
-      steps: parsed.steps.slice(0, 5).map(String),
-      suggestedDueText: String(parsed.suggestedDueText ?? ""),
-      confirmationPrompt: String(parsed.confirmationPrompt ?? ""),
+      understood: parsed.understood.trim(),
+      steps: parsed.steps.slice(0, 5).map((s) => s.trim()),
+      suggestedDueText: parsed.suggestedDueText.trim(),
+      confirmationPrompt: parsed.confirmationPrompt.trim(),
     },
     mock: false,
   };
@@ -306,15 +362,18 @@ export async function parseAndExtractBill(params: {
     'Return ONLY valid JSON with keys: "amount", "amountOriginalLine", "dueDate", "dueDateOriginalLine", "action", "actionOriginalLine", "spokenSummary".',
   ].join(" ");
 
-  const llmRes = await client.chat.completions({
-    model: SARVAM_MODELS.agent,
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: parsedText },
-    ],
-    temperature: 0,
-    max_tokens: 512,
-  });
+  const llmRes = await withSingleTransientRetry(() =>
+    client.chat.completions({
+      model: SARVAM_MODELS.agent,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: parsedText },
+      ],
+      temperature: 0,
+      max_tokens: 512,
+      response_format: { type: "json_object" },
+    })
+  );
 
   const inputTokens = llmRes.usage?.prompt_tokens ?? 0;
   const outputTokens = llmRes.usage?.completion_tokens ?? 0;
@@ -331,10 +390,12 @@ export async function parseAndExtractBill(params: {
   });
 
   const content = llmRes.choices?.[0]?.message?.content ?? "";
-  const bill = safeParseJson<BillExtractionResult>(content);
-  if (!bill || !bill.amount || !bill.dueDate) {
-    throw new Error("Could not extract bill amount and due date.");
+  const billResult = parseJsonReply<BillExtractionResult>(content);
+  logReplyShapeDev(billResult.shape);
+  if (!billResult.ok || !billResult.value.amount || !billResult.value.dueDate) {
+    throw new SarvamReplyError("unreadable_reply");
   }
+  const bill = billResult.value;
 
   return {
     bill: {
