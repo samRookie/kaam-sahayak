@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAccessCode } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { parseAndExtractBill } from "@/lib/sarvam-client";
 import { validateImageFile, validateLanguageCode } from "@/lib/validation";
 
@@ -8,6 +9,9 @@ export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   const authError = requireAccessCode(request);
   if (authError) return authError;
+
+  const rateError = checkRateLimit(request, "bill");
+  if (rateError) return rateError;
 
   let formData: FormData;
   try {

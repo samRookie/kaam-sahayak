@@ -391,6 +391,25 @@ textarea {
   background-color: var(--danger-soft);
 }
 
+.task-card-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.task-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.task-card-chevron {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
 .task-card-title {
   font-size: 1.1rem;
   font-weight: 700;

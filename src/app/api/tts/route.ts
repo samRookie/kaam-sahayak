@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAccessCode } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { synthesizeSpeech } from "@/lib/sarvam-client";
 import {
   validateLanguageCode,
@@ -12,6 +13,9 @@ export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   const authError = requireAccessCode(request);
   if (authError) return authError;
+
+  const rateError = checkRateLimit(request, "tts");
+  if (rateError) return rateError;
 
   let body: unknown;
   try {

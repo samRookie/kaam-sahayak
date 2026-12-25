@@ -214,11 +214,14 @@ export function KaamSahayakApp({ mockMode }: Props) {
 
   async function handleConfirmTask() {
     if (!pendingDraft) return;
+    const s = UI_STRINGS[prefs.languageCode];
     const newTask: TaskItem = {
       id: `task_${Date.now()}`,
       title: pendingDraft.sourceText,
       steps: pendingDraft.steps,
-      dueText: pendingDraft.suggestedDueText,
+      dueText: pendingDraft.isSampleFallback
+        ? s.noDueDateSample
+        : pendingDraft.suggestedDueText,
       isOverdue: false,
       status: "active",
       createdAtIso: new Date().toISOString(),

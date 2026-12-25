@@ -33,6 +33,12 @@ npm run lint
 npm run build
 ```
 
+## Next Version
+The following planned features are intentionally left out of v1 to keep this release focused and verified:
+- Family call reminders
+- Evening recap
+- Calendar (`.ics`) export
+
 ## Credits & Licences
 - Icons: [Lucide](https://lucide.dev/) (`lucide-react`), ISC licence (see [`LICENSES/LUCIDE-ISC.txt`](LICENSES/LUCIDE-ISC.txt)).
 - Fonts: Google [Noto Fonts](https://fonts.google.com/noto) (`Noto Sans`, `Noto Sans Devanagari`, `Noto Sans Oriya`, `Noto Sans Telugu`), SIL Open Font License 1.1 (see [`LICENSES/NOTO-OFL.txt`](LICENSES/NOTO-OFL.txt)).

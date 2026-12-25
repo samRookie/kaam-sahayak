@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Camera,
+  ChevronRight,
   Clock,
   Keyboard,
   Mic,
@@ -11,6 +12,7 @@ import {
   Settings,
   Sun,
   Volume2,
+  X,
 } from "lucide-react";
 import { UI_STRINGS } from "@/client/i18n";
 import type { TaskItem, V1LanguageCode } from "@/client/types";
@@ -55,8 +57,18 @@ export function HomeScreen({
   const [typedText, setTypedText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<HomeStatus>("idle");
+  const textInputRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const visibleTasks = tasks.filter((t) => t.status !== "done");
+  useEffect(() => {
+    if (showTyping) {
+      textInputRef.current?.focus();
+    }
+  }, [showTyping]);
+
+  // Sort overdue tasks first while preserving relative order.
+  const visibleTasks = tasks
+    .filter((t) => t.status !== "done")
+    .sort((a, b) => Number(b.isOverdue) - Number(a.isOverdue));
 
   const statusText =
     status === "listening"
@@ -160,6 +172,7 @@ export function HomeScreen({
               {s.typePlaceholder}
             </label>
             <textarea
+              ref={textInputRef}
               id="task-text-input"
               rows={2}
               maxLength={1000}
@@ -205,14 +218,30 @@ export function HomeScreen({
                 </div>
               </div>
             )}
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={isSubmitting}
-            >
-              <Send size={20} aria-hidden="true" />
-              <span>{isSubmitting ? s.statusUnderstanding : s.sendLabel}</span>
-            </button>
+            <div className="btn-row">
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={isSubmitting}
+                onClick={() => {
+                  setTypedText("");
+                  setError(null);
+                  onClearSubmitError();
+                  setShowTyping(false);
+                }}
+              >
+                <X size={20} aria-hidden="true" />
+                <span>{s.cancel}</span>
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={isSubmitting}
+              >
+                <Send size={20} aria-hidden="true" />
+                <span>{isSubmitting ? s.statusUnderstanding : s.sendLabel}</span>
+              </button>
+            </div>
           </form>
         )}
       </div>
@@ -244,20 +273,23 @@ export function HomeScreen({
             <button
               key={task.id}
               type="button"
-              className={`task-card-btn ${task.isOverdue ? "task-card-btn-overdue" : ""}`}
+              className={`task-card-btn task-card-row ${task.isOverdue ? "task-card-btn-overdue" : ""}`}
               onClick={() => onOpenTask(task.id)}
             >
-              {task.isOverdue && (
-                <span className="overdue-badge">
-                  <AlertTriangle size={16} aria-hidden="true" />
-                  <span>{s.overdueBadge}</span>
+              <span className="task-card-content">
+                {task.isOverdue && (
+                  <span className="overdue-badge">
+                    <AlertTriangle size={16} aria-hidden="true" />
+                    <span>{s.overdueBadge}</span>
+                  </span>
+                )}
+                <span className="task-card-title">{task.title}</span>
+                <span className="task-card-due">
+                  <Clock size={16} aria-hidden="true" />
+                  <span>{task.dueText}</span>
                 </span>
-              )}
-              <span className="task-card-title">{task.title}</span>
-              <span className="task-card-due">
-                <Clock size={16} aria-hidden="true" />
-                <span>{task.dueText}</span>
               </span>
+              <ChevronRight size={22} aria-hidden="true" className="task-card-chevron" />
             </button>
           ))
         )}
